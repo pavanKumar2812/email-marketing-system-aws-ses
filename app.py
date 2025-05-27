@@ -1,6 +1,8 @@
 from flask import Flask
 from flask_cors import CORS
 from routes import register_routes
+from scheduler import start_scheduler
+
 import os
 
 app = Flask(__name__)
@@ -13,4 +15,6 @@ def home():
 register_routes(app)
 
 if __name__ == "__main__":
+    # Start scheduler before starting Flask server
+    start_scheduler()
     app.run(debug=True)
