@@ -1,7 +1,7 @@
 from flask import Blueprint, request, jsonify
 from config import db
 from datetime import datetime, timezone
-from utils.common import get_object_id, chunks
+from utils.common import get_object_id, chunks, get_campaign_or_dummy, get_recipients
 import os
 from services.email_sender import send_bulk_email
 
@@ -41,46 +41,60 @@ def get_campaigns():
 # POST: Send a campaign email to all subscribers
 @campaigns_bp.route('/api/send', methods=["POST"])
 def send_campaign():
-    data = request.json
-    campaign_id = data.get('campaign_id')
+    data = request.get_json(silent=True)
+    campaign_id = data.get('campaign_id') if data else None
 
     if not campaign_id:
         return jsonify({'error': 'Campaign ID is required'}), 400
 
-    obj_id = get_object_id(campaign_id)
-    if not obj_id:
-        return jsonify({'error': 'Invalid Campaign ID'}), 400
+    # Attempt to retrieve the campaign from the database.
+    # If not found or an error occurs, return an appropriate error message.
+    campaign, error = get_campaign_or_dummy(campaign_id)
+    if error:
+        return jsonify({'error': error}), 400
 
-    campaign = db.campaigns.find_one({'_id': obj_id})
-    if not campaign:
-        return jsonify({'error': 'Campaign not found'}), 404
-
-    # Get all subscribed users
-    subscribers = list(db.subscribers.find({'subscribed': True}))
+    # Retrieve the list of active recipients/subscribers.
+    # If no recipients are found, return an error.
+    subscribers = get_recipients()
     if not subscribers:
         return jsonify({'error': 'No active subscribers to send to'}), 400
 
-    recipient_objs = [
-        {"email": s['email'], "name": s.get("name", "Subscriber")} for s in subscribers
-    ]
+    # Create a list of recipient objects with email and name.
+    recipient_objs = [{"email": s['email'], "name": s.get("name", "Subscriber")} for s in subscribers]
 
-    BATCH_SIZE = 50  # Change as per AWS SES sending limits
+    # Debug output (keep this line for local debugging)
+    print("Recipients:", len(subscribers))
+    print("Campaign subject:", campaign["subject"])
+    print("Campaign content:", campaign["content"])
+    
+    # Return a success message indicating emails are prepared.
+    return jsonify({'message': f'Emails prepared for {len(subscribers)} recipients'}), 200 
 
-    try:
-        for i, batch in enumerate(chunks(recipient_objs, BATCH_SIZE)):
-            print(f"Sending batch {i+1} with {len(batch)} recipients")
-            send_bulk_email(
-                sender='pavan@frenchwithkunal.ca',
-                template_name='PavanWelcomeTemplate',
-                recipients=batch
-            )
+    # ================================
+    # UNCOMMENT THE BELOW CODE WHEN TESTING WITH AWS SES
+    # ================================
 
-        db.campaigns.update_one(
-            {'_id': obj_id},
-            {'$set': {'status': 'sent', 'sent_at': datetime.now(timezone.utc)}}
-        )
+    # BATCH_SIZE = 50  # Number of emails to send per batch
 
-        return jsonify({'message': f'Campaign sent in batches of {BATCH_SIZE}'}), 200
+    # try:
+    #     for i, batch in enumerate(chunks(recipient_objs, BATCH_SIZE)):
+    #         print(f"Sending batch {i + 1} with {len(batch)} recipients")
+    #         send_bulk_email(
+    #             sender='pavan@frenchwithkunal.ca',
+    #             template_name='TestingEmail_ngrok',
+    #             recipients=batch,
+    #             campaign_id=campaign_id
+    #         )
 
-    except Exception as e:
-        return jsonify({'error': f'Failed to send campaign: {str(e)}'}), 500
+    #     # Update the campaign's status after all emails are sent
+    #     obj_id = get_object_id(campaign_id)  # Converts campaign ID to DB ObjectId
+    #     db.campaigns.update_one(
+    #         {'_id': obj_id},
+    #         {'$set': {'status': 'sent', 'sent_at': datetime.now(timezone.utc)}}
+    #     )
+
+    #     return jsonify({'message': f'Campaign sent in batches of {BATCH_SIZE}'}), 200
+
+    # except Exception as e:
+    #     # Handle any errors that occur during the sending process
+    #     return jsonify({'error': f'Failed to send campaign: {str(e)}'}), 500
