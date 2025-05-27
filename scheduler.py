@@ -1,4 +1,3 @@
-# scheduler.py
 from apscheduler.schedulers.background import BackgroundScheduler
 import requests
 import atexit
