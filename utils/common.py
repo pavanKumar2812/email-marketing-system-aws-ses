@@ -8,6 +8,9 @@ def get_object_id(id_str):
     except (InvalidId, TypeError):
         return None
 
+def get_collection(name):
+    return db[name]
+
 def chunks(lst, n):
     """Yield successive n-sized chunks from lst."""
     for i in range(0, len(lst), n):
@@ -21,14 +24,14 @@ def get_campaign_or_dummy(campaign_id):
     try:
         campaign = db.campaigns.find_one({'_id': obj_id})
         if not campaign:
-            print("Campaign not found. Using dummy campaign.")
+            # print("Campaign not found. Using dummy campaign.")
             campaign = {
                 "subject": "Test Campaign Subject",
                 "content": "This is a test email content for the dummy campaign."
             }
         return campaign, None
     except Exception as e:
-        print(f"Error accessing campaign: {e}. Using dummy campaign.")
+        # print(f"Error accessing campaign: {e}. Using dummy campaign.")
         campaign = {
             "subject": "Test Campaign Subject",
             "content": "This is a test email content for the dummy campaign."
@@ -61,7 +64,7 @@ def get_recipients():
                         "name": doc.get("name", "Subscriber")
                     })
         except Exception as e:
-            print(f"Error accessing collection {collection_name}: {e}")
+            # print(f"Error accessing collection {collection_name}: {e}")
             continue
 
     return recipients
