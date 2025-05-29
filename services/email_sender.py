@@ -105,7 +105,7 @@ def create_ses_template():
                                     </div>
                                     <p>
                                         <a href="https://frenchwithkunal.ca/" class="footer-link">Website</a> | 
-                                        <a href="https://marketing-python-app-d83476355f55.herokuapp.com/track/click/{campaign_id}/{recipient_email}?redirect=https://frenchwithkunal.ca" class="unsubscribe">Unsubscribe</a>
+                                        <a href="https://marketing-python-app-d83476355f55.herokuapp.com/track/click/{{campaign_id}}/{{email}}?redirect=https://frenchwithkunal.ca" class="unsubscribe">Unsubscribe</a>
                                     </p>
                                 </div>
                             </div>
@@ -115,36 +115,6 @@ def create_ses_template():
                     """
         }
     )
-
-# def send_bulk_email(sender: str, template_name: str, recipients: list, campaign_id: str,):
-#     all_responses = []
-    
-#     for chunk in chunks(recipients, 50):  # SES limit is 50
-#         destinations = []
-#         for r in chunk:
-#             template_data = {
-#                 "content": content
-#             }
-#             destinations.append({
-#                 "Destination": {
-#                     "ToAddresses": [r['email']]
-#                 },
-#                 "ReplacementTemplateData": json.dumps(template_data)
-#             })
-
-#         try:
-#             response = ses_client.send_bulk_templated_email(
-#                 Source=sender,
-#                 Template=template_name,
-#                 DefaultTemplateData=json.dumps({"content": content}),
-#                 Destinations=destinations
-#             )
-#             all_responses.append(response)
-#         except Exception as e:
-#             print(f"SES error: {e}")
-#             raise
-
-#     return all_responses
 
 def send_bulk_email(sender: str, template_name: str, recipients: list, campaign_id: str,  content: str):
     destinations = []
