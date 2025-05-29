@@ -7,62 +7,146 @@ from dotenv import load_dotenv
 load_dotenv()
 
 if not os.getenv("AWS_ACCESS_KEY_ID") or not os.getenv("AWS_SECRET_ACCESS_KEY"):
-    print("❌ AWS credentials are not set in environment variables.")
-    print(os.getenv("AWS_ACCESS_KEY_ID"))
+    # print("❌ AWS credentials are not set in environment variables.")
+    # print(os.getenv("AWS_ACCESS_KEY_ID"))
     exit(1)
 
 ses_client = boto3.client('ses', region_name='eu-north-1')
 
 def validate_aws_credentials():
-    try:
-        ses_client.get_send_quota()
-        print("✅ AWS credentials are valid.")
-    except ClientError as e:
-        print("❌ AWS credentials are invalid or missing!")
-        print(e.response['Error']['Message'])
-        raise RuntimeError(e.response['Error']['Message'])
+    ses_client.get_send_quota()
+    # print("✅ AWS credentials are valid.")
 
 # ✅ Only run once to create template
 def create_ses_template():
-    try:
-        response = ses_client.create_template(
-            Template={
-                'TemplateName': 'TestingEmail_ngrok',
-                'SubjectPart': 'Welcome to Pavan\'s Newsletter!',
-                'TextPart': 'Hello {{name}},\nThanks for subscribing to Pavan\'s newsletter.',
-                'HtmlPart': """
-                            <html>
-                            <body style="font-family: Arial; background-color: #f4f4f4; padding: 20px;">
-                                <div style="background-color: #fff; padding: 30px; border-radius: 10px;">
-                                    <h2>Hello {{name}},</h2>
-                                    <p>Thank you for subscribing to <strong>Pavan's Newsletter</strong>! 🎉</p>
-                                    <p>Stay tuned for the latest updates and cool tech content.</p>
-
-                                    <!-- 🔗 Click Tracker -->
-                                    <p>
-                                        <!-- For click tracking -->
-                                        <a href="https://c053-2405-201-c04f-a868-4a1-1ce5-e9fd-836e.ngrok-free.app/track/click/{{campaign_id}}/{{email}}.png">Click here</a>
-                                    </p>
-                                
-                                    <hr />
-                                    <p style="font-size: 0.9em;">If this wasn’t you, no worries – you can ignore this email.</p>
+    response = ses_client.create_template(
+        Template={
+            'TemplateName': 'KunalTemplate1',
+            'SubjectPart': 'French with Kunal',
+            'TextPart': 'Hello {{name}},\nThanks for subscribing to Kunal\'s newsletter.',
+            'HtmlPart': """
+                        <!DOCTYPE html>
+                        <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <title>Email</title>
+                            <style>
+                                body {
+                                    font-family: Arial, sans-serif;
+                                    margin: 0;
+                                    padding: 0;
+                                    color: #333333;
+                                    line-height: 1.5;
+                                }
+                                .email-container {
+                                    max-width: 600px;
+                                    margin: 0 auto;
+                                    background: #ffffff;
+                                }
+                                .email-header {
+                                    background-color: #4f46e5;
+                                    padding: 20px;
+                                    text-align: center;
+                                }
+                                .header-title {
+                                    color: #ffffff;
+                                    font-size: 20px;
+                                    margin: 0;
+                                }
+                                .email-body {
+                                    padding: 30px 20px;
+                                }
+                                .footer {
+                                    padding: 15px;
+                                    text-align: center;
+                                    font-size: 12px;
+                                    color: #777777;
+                                    border-top: 1px solid #eeeeee;
+                                }
+                                .footer-link {
+                                    color: #4f46e5;
+                                    text-decoration: none;
+                                }
+                                .unsubscribe {
+                                    color: #777777;
+                                    text-decoration: underline;
+                                }
+                                .contact-info {
+                                    margin: 8px 0;
+                                    line-height: 1.4;
+                                }
+                                .address {
+                                    font-style: normal;
+                                    margin: 5px 0;
+                                }
+                            </style>
+                        </head>
+                        <body>
+                            <div class="email-container">
+                                <div class="email-header">
+                                    <h1 class="header-title">French with Kunal</h1>
                                 </div>
+                                <div class="email-body">
+                                    {{ content }}
+                                </div>
+                                <div class="footer">
+                                    <p>© 2025 French with Kunal. All rights reserved.</p>
+                                    <div class="address">
+                                        <strong>Mississauga Branch:</strong><br>
+                                        4740 Colombo Cres, Mississauga, ON L5M 7R4
+                                    </div>
+                                    <div class="address">
+                                        <strong>Pincourt Branch:</strong><br>
+                                        63 5e Avenue, Pincourt, QC J7W 5K8
+                                    </div>
+                                    <div class="contact-info">
+                                        <strong>Phone:</strong> <a href="tel:+15813989477" class="footer-link">+1 (581) 398-9477</a><br>
+                                        <strong>Email:</strong> <a href="mailto:info@frenchwithkunal.ca" class="footer-link">info@frenchwithkunal.ca</a>
+                                    </div>
+                                    <p>
+                                        <a href="https://frenchwithkunal.ca/" class="footer-link">Website</a> | 
+                                        <a href="https://frenchwithkunal.ca/unsubscribe.html" class="unsubscribe">Unsubscribe</a>
+                                    </p>
+                                </div>
+                            </div>
+                        </body>
+                        </html>
 
-                                <!-- 👁️ Open Tracking Pixel -->
-                                <!-- For open tracking -->
-                                <img src="https://c053-2405-201-c04f-a868-4a1-1ce5-e9fd-836e.ngrok-free.app/track/open/{{campaign_id}}/{{email}}.png" width="1" height="1" style="display:none;" />
-                            </body>
-                            </html>
-                        """
-            }
-        )
-        print("✅ SES email template created successfully.")
-        print(response)
-    except ClientError as e:
-        print(f"❌ Error creating template: {e.response['Error']['Message']}")
+                    """
+        }
+    )
 
+# def send_bulk_email(sender: str, template_name: str, recipients: list, campaign_id: str,):
+#     all_responses = []
+    
+#     for chunk in chunks(recipients, 50):  # SES limit is 50
+#         destinations = []
+#         for r in chunk:
+#             template_data = {
+#                 "content": content
+#             }
+#             destinations.append({
+#                 "Destination": {
+#                     "ToAddresses": [r['email']]
+#                 },
+#                 "ReplacementTemplateData": json.dumps(template_data)
+#             })
 
-def send_bulk_email(sender: str, template_name: str, recipients: list, campaign_id: str):
+#         try:
+#             response = ses_client.send_bulk_templated_email(
+#                 Source=sender,
+#                 Template=template_name,
+#                 DefaultTemplateData=json.dumps({"content": content}),
+#                 Destinations=destinations
+#             )
+#             all_responses.append(response)
+#         except Exception as e:
+#             print(f"SES error: {e}")
+#             raise
+
+#     return all_responses
+
+def send_bulk_email(sender: str, template_name: str, recipients: list, campaign_id: str,  content: str):
     destinations = []
     for r in recipients:
         template_data = {
@@ -80,7 +164,7 @@ def send_bulk_email(sender: str, template_name: str, recipients: list, campaign_
     response = ses_client.send_bulk_templated_email(
         Source=sender,
         Template=template_name,
-        DefaultTemplateData='{}',
+        DefaultTemplateData=json.dumps({"content": content}),
         Destinations=destinations
     )
     return response

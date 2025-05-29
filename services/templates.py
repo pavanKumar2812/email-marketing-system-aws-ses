@@ -2,63 +2,6 @@
 
 # Template for French with Kunal
 Header_footer = """
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>French with Kunal</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            color: #333333;
-            line-height: 1.5;
-        }
-        .email-container {
-            max-width: 600px;
-            margin: 0 auto;
-            background: #ffffff;
-        }
-        .email-header {
-            background-color: #4f46e5;
-            padding: 20px;
-            text-align: center;
-        }
-        .header-title {
-            color: #ffffff;
-            font-size: 20px;
-            margin: 0;
-        }
-        .email-body {
-            padding: 30px 20px;
-        }
-        .footer {
-            padding: 15px;
-            text-align: center;
-            font-size: 12px;
-            color: #777777;
-            border-top: 1px solid #eeeeee;
-        }
-        .footer-link {
-            color: #4f46e5;
-            text-decoration: none;
-        }
-        .unsubscribe {
-            color: #777777;
-            text-decoration: underline;
-        }
-        .contact-info {
-            margin: 8px 0;
-            line-height: 1.4;
-        }
-        .address {
-            font-style: normal;
-            margin: 5px 0;
-        }
-    </style>
-</head>
-<body>
     <div class="email-container">
         <div class="email-header">
             <h1 class="header-title">French with Kunal</h1>
@@ -86,13 +29,10 @@ Header_footer = """
             </p>
         </div>
     </div>
-</body>
-</html>
 """
 
 # Example: Add more templates below
 HR_personnel = """
-<html>
 <div class="email-content">
   <h2 style="color: #4f46e5;">Enhance Your University's Workforce with French Language Skills</h2>
   <p>Dear [First Name],</p>
@@ -120,14 +60,12 @@ HR_personnel = """
   Kunal<br>
   Founder, French with Kunal</p>
 </div>
-</html>
 """
 
 
 #template-2
 
 past_interest_learners = """
-<html>
 <div class="email-content">
   <h2 style="color: #4f46e5;">Your French Learning Journey Awaits!</h2>
   <p>Bonjour [First Name],</p>
@@ -150,7 +88,6 @@ past_interest_learners = """
   <p>À bientôt,<br>
   Kunal</p>
 </div>
-</html>
 """
 
 #template-3
@@ -179,7 +116,6 @@ student_programs_schools = """
   Kunal</p>
 </div>
 3. For Schools (Student Programs)
-html
 <div class="email-content">
   <h2 style="color: #4f46e5;">Transform Your Students' French Learning Experience</h2>
   <p>Dear [School Administrator's Name],</p>
@@ -213,7 +149,6 @@ html
   Kunal<br>
   French with Kunal</p>
 </div>
-</html>
 """
 
 

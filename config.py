@@ -15,4 +15,3 @@ MONGO_URI = f"mongodb+srv://{username}:{password}@{cluster}/{db_name}?retryWrite
 
 client = MongoClient(MONGO_URI)
 db = client[db_name]
-

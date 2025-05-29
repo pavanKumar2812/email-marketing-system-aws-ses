@@ -1,94 +1,64 @@
 from flask import Blueprint, request, jsonify
-from config import db
-from datetime import datetime, timezone
-from utils.common import get_object_id, chunks, get_campaign_or_dummy, get_recipients
-import os
-from services.email_sender import send_bulk_email
+from datetime import datetime
+from utils.common import get_collection
 
-campaigns_bp = Blueprint("campaigns", __name__)
+campaigns_bp = Blueprint('campaigns', __name__, url_prefix='/api/campaigns')
 
-# POST: Create a new campaign
-@campaigns_bp.route('/api/campaigns', methods=['POST'])
+
+@campaigns_bp.route('', methods=['POST'])
 def create_campaign():
-    data = request.json
-    name = data.get('name')
-    subject = data.get('subject')
-    content = data.get('content')
+    data = request.get_json()
+
+    name = data.get("name")
+    subject = data.get("subject")
+    content = data.get("content")
 
     if not all([name, subject, content]):
-        return jsonify({'error': 'Name, subject and content are required'}), 400
+        return jsonify({"error": "Missing campaign name, subject, or content"}), 400
 
-    campaign = {
-        'name': name,
-        'subject': subject,
-        'content': content,
-        'created_at': datetime.now(timezone.utc),
-        'status': 'draft'  # draft, sending, sent
+    campaign_doc = {
+        "name": name,
+        "subject": subject,
+        "content": content,
+        "status": "draft",
+        "created_at": datetime.utcnow().strftime("%a, %d %b %Y %H:%M:%S GMT")
     }
+    # print(f"Creating campaign document: {campaign_doc}")
+    # return jsonify(campaign_doc), 201
 
-    result = db.campaigns.insert_one(campaign)
-    return jsonify({'message': 'Campaign created', 'campaign_id': str(result.inserted_id)}), 201
+    try:
+        campaigns_col = get_collection("campaigns")
+        result = campaigns_col.insert_one(campaign_doc)
+        return jsonify({
+            "message": "Campaign created successfully",
+            "campaign_id": str(result.inserted_id)
+        }), 201
+    except Exception as e:
+        return jsonify({"error": f"Failed to create campaign: {str(e)}"}), 500
 
-# GET: Retrieve all campaigns
-@campaigns_bp.route('/api/campaigns', methods=['GET'])
+
+@campaigns_bp.route('', methods=['GET'])
 def get_campaigns():
-    campaigns = []
-    for doc in db.campaigns.find():
-        doc['_id'] = str(doc['_id'])
-        campaigns.append(doc)
-    return jsonify(campaigns)
+    try:
+        campaigns_col = get_collection("campaigns")
+        campaigns = list(campaigns_col.find())
 
-# POST: Send a campaign email to all subscribers
-@campaigns_bp.route('/api/send', methods=["POST"])
-def send_campaign():
-    data = request.get_json(silent=True)
-    campaign_id = data.get('campaign_id') if data else None
+        # If empty, insert a default campaign
+        if not campaigns:
+            default_campaign = {
+                "name": "Welcome Campaign",
+                "subject": "Welcome to our service!",
+                "content": "<h1>Welcome</h1><p>We're glad you're here!</p>",
+                "status": "draft",
+                "created_at": datetime.utcnow().strftime("%a, %d %b %Y %H:%M:%S GMT")
+            }
+            result = campaigns_col.insert_one(default_campaign)
+            default_campaign["_id"] = str(result.inserted_id)
+            return jsonify([default_campaign])
 
-    if not campaign_id:
-        return jsonify({'error': 'Campaign ID is required'}), 400
+        for c in campaigns:
+            c["_id"] = str(c["_id"])  # Convert ObjectId to string
+        return jsonify(campaigns)
 
-    # Retrieve campaign from DB or return error message
-    campaign, error = get_campaign_or_dummy(campaign_id)
-    if error:
-        return jsonify({'error': error}), 400
-
-    # Retrieve recipients/subscribers
-    subscribers = get_recipients()
-    if not subscribers:
-        return jsonify({'error': 'No active subscribers to send to'}), 400
-
-    recipient_objs = [{"email": s['email'], "name": s.get("name", "Subscriber")} for s in subscribers]
-
-    # For debug
-    print("Recipients:", len(subscribers))
-    print("Campaign subject:", campaign["subject"])
-    print("Campaign content:", campaign["content"])
-
-    ### UNCOMMENT THE BELOW CODE WHEN TESTING WITH AWS SES
-
-    # BATCH_SIZE = 50  # Adjust as needed
-
-    # try:
-    #     for i, batch in enumerate(chunks(recipient_objs, BATCH_SIZE)):
-    #         print(f"Sending batch {i + 1} with {len(batch)} recipients")
-    #         send_bulk_email(
-    #             sender='pavan@frenchwithkunal.ca',
-    #             template_name='TestingEmail_ngrok',
-    #             recipients=batch,
-    #             campaign_id=campaign_id
-    #         )
-
-    #     # Update campaign status after successful sending
-    #     obj_id = get_object_id(campaign_id)  # Assuming you have this utility
-    #     db.campaigns.update_one(
-    #         {'_id': obj_id},
-    #         {'$set': {'status': 'sent', 'sent_at': datetime.now(timezone.utc)}}
-    #     )
-
-    #     return jsonify({'message': f'Campaign sent in batches of {BATCH_SIZE}'}), 200
-
-    # except Exception as e:
-    #     return jsonify({'error': f'Failed to send campaign: {str(e)}'}), 500
-    
-    ### REMOVE THIS RETURN WHEN TESTING WITH AWS SES, IT'S FOR DEBUGING PURPOSE
-    return jsonify({'message': f'Emails prepared for {len(subscribers)} recipients'}), 200
+    except Exception as e:
+        return jsonify({"error": f"Failed to fetch campaigns: {str(e)}"}), 500
