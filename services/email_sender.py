@@ -21,7 +21,7 @@ def validate_aws_credentials():
 def create_ses_template():
     response = ses_client.create_template(
         Template={
-            'TemplateName': 'KunalTemplateClickTrackingTemplate',
+            'TemplateName': 'KunalTemplateClickTrackingTemplate1',
             'SubjectPart': 'French with Kunal',
             'TextPart': 'Hello {{name}},\nThanks for subscribing to Kunal\'s newsletter.',
             'HtmlPart': """
