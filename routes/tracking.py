@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from PIL import Image
 import io
 
-tracking_bp = Blueprint("tracking", __name__)
+tracking_bp = Blueprint("tracking", __name__, url_prefix="/something")
 
 def generate_pixel():
     # Create a transparent 1x1 PNG image
