@@ -25,8 +25,8 @@ def track_open(campaign_id, recipient_id):
 
     return send_file(generate_pixel(), mimetype='image/png')
 
-@tracking_bp.route('/track/click/<campaign_id>/<recipient_id>.png')
-def track_click(campaign_id, recipient_id):
+@tracking_bp.route('/track/click/<campaign_id>/<recipient_id>')
+def track_click_redirect(campaign_id, recipient_id):
     db.events.insert_one({
         'campaign_id': campaign_id,
         'recipient': recipient_id,
@@ -34,4 +34,5 @@ def track_click(campaign_id, recipient_id):
         'timestamp': datetime.now(timezone.utc),
     })
 
-    return send_file(generate_pixel(), mimetype='image/png')
+    redirect_url = request.args.get('redirect', 'https://frenchwithkunal.ca')
+    return redirect(redirect_url)
