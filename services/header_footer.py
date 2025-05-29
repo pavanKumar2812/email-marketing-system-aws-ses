@@ -23,7 +23,7 @@ FOOTER = """
     </div>
     <p>
         <a href="https://frenchwithkunal.ca/" class="footer-link">Website</a> | 
-        <a href="https://frenchwithkunal.ca/unsubscribe.html" class="unsubscribe">Unsubscribe</a>
+        <a href="https://marketing-python-app-d83476355f55.herokuapp.com/track/click/{campaign_id}/{recipient_email}?redirect=https://frenchwithkunal.ca" class="unsubscribe">Unsubscribe</a>
     </p>
 </div>
 """

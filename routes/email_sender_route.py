@@ -30,7 +30,7 @@ def send_emails(collection_name, campaign_id, batch_size):
             return jsonify({"error": "No recipients found"}), 400
 
         sender = "pavan@frenchwithkunal.ca"
-        template_name = "KunalTemplate1"
+        template_name = "KunalTemplateClickTrackingTemplate"
 
         response = send_bulk_email(sender=sender, template_name=template_name, recipients=recipients, campaign_id=campaign_id, content=html_content)
 
