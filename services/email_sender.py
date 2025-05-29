@@ -21,7 +21,7 @@ def validate_aws_credentials():
 def create_ses_template():
     response = ses_client.create_template(
         Template={
-            'TemplateName': 'KunalTemplateClickTrackingTemplate1',
+            'TemplateName': 'KunalTemplateClickTrackingTemplate2',
             'SubjectPart': 'French with Kunal',
             'TextPart': 'Hello {{name}},\nThanks for subscribing to Kunal\'s newsletter.',
             'HtmlPart': """
@@ -105,7 +105,7 @@ def create_ses_template():
                                     </div>
                                     <p>
                                         <a href="https://frenchwithkunal.ca/" class="footer-link">Website</a> | 
-                                        <a href="https://marketing-python-app-d83476355f55.herokuapp.com/track/click/{{campaign_id}}/{{email}}?redirect=https://frenchwithkunal.ca" class="unsubscribe">Unsubscribe</a>
+                                        <a href="https://marketing-python-app-d83476355f55.herokuapp.com/api/track/click/{{campaign_id}}/{{email}}?redirect=https://frenchwithkunal.ca/unsubscribe.html" class="unsubscribe">Unsubscribe</a>
                                     </p>
                                 </div>
                             </div>

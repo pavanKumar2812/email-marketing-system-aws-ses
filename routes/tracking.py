@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from PIL import Image
 import io
 
-tracking_bp = Blueprint("tracking", __name__, url_prefix="/something")
+tracking_bp = Blueprint("tracking", __name__, url_prefix="/api")
 
 def generate_pixel():
     # Create a transparent 1x1 PNG image
@@ -25,6 +25,8 @@ def track_open(campaign_id, recipient_id):
 
     return send_file(generate_pixel(), mimetype='image/png')
 
+from flask import redirect, request
+
 @tracking_bp.route('/track/click/<campaign_id>/<recipient_id>')
 def track_click_redirect(campaign_id, recipient_id):
     db.events.insert_one({
@@ -34,5 +36,8 @@ def track_click_redirect(campaign_id, recipient_id):
         'timestamp': datetime.now(timezone.utc),
     })
 
-    redirect_url = request.args.get('redirect', 'https://frenchwithkunal.ca')
-    return redirect(redirect_url)
+    redirect_url = request.args.get('redirect')
+    if redirect_url:
+        return redirect(redirect_url)
+    else:
+        return "Click tracked, no redirect provided", 200
