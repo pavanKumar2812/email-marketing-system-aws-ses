@@ -11,7 +11,7 @@ if not os.getenv("AWS_ACCESS_KEY_ID") or not os.getenv("AWS_SECRET_ACCESS_KEY"):
     # print(os.getenv("AWS_ACCESS_KEY_ID"))
     exit(1)
 
-ses_client = boto3.client('ses', region_name='ca-central-1')
+ses_client = boto3.client('ses', region_name=os.getenv("AWS_SES_REGION"))
 
 def validate_aws_credentials():
     ses_client.get_send_quota()
