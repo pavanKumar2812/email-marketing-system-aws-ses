@@ -105,7 +105,7 @@ def create_ses_template():
                                     </div>
                                     <p>
                                         <a href="https://frenchwithkunal.ca/" class="footer-link">Website</a> | 
-                                        <a href="<a href="https://marketing-python-app-d83476355f55.herokuapp.com/api/track/click/{{campaign_id}}/{{email}}?redirect=https%3A%2F%2Ffrenchwithkunal.ca%2Funsubscribe.html">Unsubscribe</a>" class="unsubscribe">Unsubscribe</a>
+                                        <a href="https://marketing-python-app-d83476355f55.herokuapp.com/api/track/click/{{campaign_id}}/{{email}}?redirect=https://frenchwithkunal.ca/unsubscribe.html" class="unsubscribe">Unsubscribe</a>
                                     </p>
                                 </div>
                             </div>
