@@ -11,7 +11,7 @@ if not os.getenv("AWS_ACCESS_KEY_ID") or not os.getenv("AWS_SECRET_ACCESS_KEY"):
     # print(os.getenv("AWS_ACCESS_KEY_ID"))
     exit(1)
 
-ses_client = boto3.client('ses', region_name='eu-north-1')
+ses_client = boto3.client('ses', region_name='ca-central-1')
 
 def validate_aws_credentials():
     ses_client.get_send_quota()
@@ -21,7 +21,7 @@ def validate_aws_credentials():
 def create_ses_template():
     response = ses_client.create_template(
         Template={
-            'TemplateName': 'KunalTemplateClickTrackingTemplate2',
+            'TemplateName': os.getenv("AWS_EMAIL_TEMPLATE"),
             'SubjectPart': 'French with Kunal',
             'TextPart': 'Hello {{name}},\nThanks for subscribing to Kunal\'s newsletter.',
             'HtmlPart': """
