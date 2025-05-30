@@ -3,6 +3,10 @@ import json
 from botocore.exceptions import ClientError
 import os
 from dotenv import load_dotenv
+import urllib.parse
+
+redirect_url = urllib.parse.quote_plus("https://frenchwithkunal.ca/unsubscribe.html")
+encoded_redirect = urllib.parse.quote_plus(redirect_url)
 
 load_dotenv()
 
@@ -104,8 +108,9 @@ def create_ses_template():
                                         <strong>Email:</strong> <a href="mailto:info@frenchwithkunal.ca" class="footer-link">info@frenchwithkunal.ca</a>
                                     </div>
                                     <p>
+                                        <img src="https://marketing-python-app-d83476355f55.herokuapp.com/api/track/open/{{campaign_id}}/{{email}}" width="1" height="1" alt="" style="display:none;" />
                                         <a href="https://frenchwithkunal.ca/" class="footer-link">Website</a> | 
-                                        <a href="https://marketing-python-app-d83476355f55.herokuapp.com/api/track/click/{{campaign_id}}/{{email}}?redirect=https://frenchwithkunal.ca/unsubscribe.html" class="unsubscribe">Unsubscribe</a>
+                                        <a href="https://marketing-python-app-d83476355f55.herokuapp.com/api/track/click/{{campaign_id}}/{{email}}?redirect={{redirect_url}}" class="unsubscribe">Unsubscribe</a>
                                     </p>
                                 </div>
                             </div>
@@ -122,7 +127,8 @@ def send_bulk_email(sender: str, template_name: str, recipients: list, campaign_
         template_data = {
             "name": r.get("name", "Subscriber"),  # SES template variable
             "campaign_id": campaign_id,
-            "email": r['email']  # Consider URL encoding if necessary
+            "email": r['email'],  # Consider URL encoding if necessary
+            "redirect_url": encoded_redirect,
         }
         destinations.append({
             "Destination": {
@@ -134,7 +140,10 @@ def send_bulk_email(sender: str, template_name: str, recipients: list, campaign_
     response = ses_client.send_bulk_templated_email(
         Source=sender,
         Template=template_name,
-        DefaultTemplateData=json.dumps({"content": content}),
+        DefaultTemplateData=json.dumps({
+            "content": content,
+            "redirect_url": encoded_redirect
+        }),
         Destinations=destinations
     )
     return response
