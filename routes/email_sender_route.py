@@ -35,7 +35,15 @@ def send_emails(collection_name, campaign_id, batch_size):
         sender = os.getenv("SES_SENDER_EMAIL")
         template_name = os.getenv("AWS_EMAIL_TEMPLATE")
 
-        response = send_bulk_email(sender=sender, template_name=template_name, recipients=recipients, campaign_id=campaign_id, content=html_content)
+        subject = campaign.get("subject", "French with Kunal Newsletter")
+        response = send_bulk_email(
+            sender=sender,
+            template_name=template_name,
+            recipients=recipients,
+            campaign_id=campaign_id,
+            content=html_content,
+            subject=subject
+        )
 
         return jsonify({
             "status": "success",
