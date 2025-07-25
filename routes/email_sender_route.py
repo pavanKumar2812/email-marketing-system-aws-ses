@@ -36,13 +36,16 @@ def send_emails(collection_name, campaign_id, batch_size):
         template_name = os.getenv("AWS_EMAIL_TEMPLATE")
 
         subject = campaign.get("subject", "French with Kunal Newsletter")
+        attachment = campaign.get("attachment", None)
+        
         response = send_bulk_email(
             sender=sender,
             template_name=template_name,
             recipients=recipients,
             campaign_id=campaign_id,
             content=html_content,
-            subject=subject
+            subject=subject,
+            attachment=attachment
         )
 
         return jsonify({
