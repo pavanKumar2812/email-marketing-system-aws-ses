@@ -221,6 +221,44 @@ def create_ses_template():
         }
     )
 
+# def send_bulk_email(sender: str, template_name: str, recipients: list, campaign_id: str, content: str, subject: str, attachment=None):
+#     """
+#     Send bulk emails with optional PDF attachment.
+#     If attachment is provided, individual emails are sent instead of bulk templated emails.
+#     """
+#     if attachment:
+#         # Send individual emails with attachment
+#         return send_individual_emails_with_attachment(sender, recipients, campaign_id, content, subject, attachment)
+#     else:
+#         # Use bulk templated email (no attachments)
+#         destinations = []
+#         for r in recipients:
+#             template_data = {
+#                 "name": r.get("name", "Subscriber"),
+#                 "campaign_id": campaign_id,
+#                 "email": r['email'],
+#                 "redirect_url": encoded_redirect,
+#                 "subject": subject
+#             }
+#             destinations.append({
+#                 "Destination": {
+#                     "ToAddresses": [r['email']]
+#                 },
+#                 "ReplacementTemplateData": json.dumps(template_data)
+#             })
+
+#         response = ses_client.send_bulk_templated_email(
+#             Source=sender,
+#             Template=template_name,
+#             DefaultTemplateData=json.dumps({
+#                 "content": content,
+#                 "redirect_url": encoded_redirect,
+#                 "subject": subject
+#             }),
+#             Destinations=destinations
+#         )
+#         return response
+
 def send_bulk_email(sender: str, template_name: str, recipients: list, campaign_id: str, content: str, subject: str, attachment=None):
     """
     Send bulk emails with optional PDF attachment.
@@ -257,7 +295,23 @@ def send_bulk_email(sender: str, template_name: str, recipients: list, campaign_
             }),
             Destinations=destinations
         )
-        return response
+
+        # Summarize the SES response
+        sent_count = 0
+        failed_count = 0
+        errors = []
+        status_list = response.get("Status", [])
+        for status in status_list:
+            if status.get("Status") == "Success":
+                sent_count += 1
+            else:
+                failed_count += 1
+                errors.append(status)
+        return {
+            "errors": errors,
+            "failed_count": failed_count,
+            "sent_count": sent_count
+        }
 
 def send_individual_emails_with_attachment(sender: str, recipients: list, campaign_id: str, content: str, subject: str, attachment: dict):
     """

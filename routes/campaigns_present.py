@@ -1,4 +1,4 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, current_app
 from datetime import datetime
 from utils.common import get_collection
 import os
@@ -67,14 +67,50 @@ def create_campaign_with_attachment():
     except Exception as e:
         return jsonify({"error": f"Failed to create campaign: {str(e)}"}), 500
 
+# @campaigns_bp.route('', methods=['POST'])
+# def create_campaign():
+#     """Handle campaign creation with JSON data (no file upload)"""
+#     try:
+#         data = request.get_json()
+#         if not data:
+#             return jsonify({"error": "No JSON data provided. Use /api/campaigns/with-attachment for file uploads."}), 400
+
+#         name = data.get("name")
+#         subject = data.get("subject")
+#         content = data.get("content")
+
+#         if not all([name, subject, content]):
+#             return jsonify({"error": "Missing campaign name, subject, or content"}), 400
+
+#         campaign_doc = {
+#             "name": name,
+#             "subject": subject,
+#             "content": content,
+#             "status": "draft",
+#             "created_at": datetime.utcnow().strftime("%a, %d %b %Y %H:%M:%S GMT"),
+#             "attachment": None
+#         }
+
+#         campaigns_col = get_collection("campaigns")
+#         result = campaigns_col.insert_one(campaign_doc)
+#         return jsonify({
+#             "message": "Campaign created successfully",
+#             "campaign_id": str(result.inserted_id)
+#         }), 201
+#     except Exception as e:
+#         return jsonify({"error": f"Failed to create campaign: {str(e)}"}), 500
+
 @campaigns_bp.route('', methods=['POST'])
 def create_campaign():
     """Handle campaign creation with JSON data (no file upload)"""
     try:
-        data = request.get_json()
-        if not data:
-            return jsonify({"error": "No JSON data provided. Use /api/campaigns/with-attachment for file uploads."}), 400
+        data = request.get_json(silent=True)
+        if data is None:
+            # Use current_app.logger instead of app.logger
+            current_app.logger.error(f"Failed to parse JSON. Content-Type: {request.headers.get('Content-Type')}. Raw data: {request.data.decode('utf-8')}")
+            return jsonify({"error": "No valid JSON data provided or Content-Type header is incorrect. Please ensure Content-Type is application/json."}), 400
 
+        # ... rest of your code
         name = data.get("name")
         subject = data.get("subject")
         content = data.get("content")
