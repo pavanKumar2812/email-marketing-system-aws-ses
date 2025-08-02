@@ -1,4 +1,4 @@
-# 📧 French with Kunal - Email Marketing System
+Email Marketing System
 
 [![Python](https://img.shields.io/badge/python-v3.8+-blue.svg)](https://www.python.org/downloads/)
 [![Flask](https://img.shields.io/badge/flask-v2.0+-green.svg)](https://flask.palletsprojects.com/)
