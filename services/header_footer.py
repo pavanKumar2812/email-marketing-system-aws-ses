@@ -22,53 +22,130 @@ FOOTER = """
         <strong>Email:</strong> <a href="mailto:info@frenchwithkunal.ca" class="footer-link">info@frenchwithkunal.ca</a>
     </div>
     <p>
-        <a href="https://frenchwithkunal.ca/" class="footer-link">Website</a> | 
-        <a href="https://marketing-python-app-d83476355f55.herokuapp.com/track/click/{campaign_id}/{recipient_email}?redirect=https://frenchwithkunal.ca" class="unsubscribe">Unsubscribe</a>
+        {{tracking_pixel}}
+        <a href="https://frenchwithkunal.ca/" class="footer-link">Website</a> |  
+        <a href="{{unsubscribe_link}}" class="unsubscribe">Unsubscribe</a>
     </p>
 </div>
 """
 
+# STYLE = """
+# <style>
+#     body {
+#         font-family: Arial, sans-serif;
+#         margin: 0;
+#         padding: 0;
+#         color: #333333;
+#         line-height: 1.5;
+#     }
+#     .email-container {
+#         max-width: 600px;
+#         margin: 0 auto;
+#         background: #ffffff;
+#     }
+#     .email-header {
+#         background-color: #4f46e5;
+#         padding: 20px;
+#         text-align: center;
+#     }
+#     .header-title {
+#         color: #ffffff;
+#         font-size: 20px;
+#         margin: 0;
+#     }
+#     .email-body {
+#         padding: 30px 20px;
+#     }
+#     .footer {
+#         padding: 15px;
+#         text-align: center;
+#         font-size: 12px;
+#         color: #777777;
+#         border-top: 1px solid #eeeeee;
+#     }
+#     .footer-link {
+#         color: #4f46e5;
+#         text-decoration: none;
+#     }
+#     .unsubscribe {
+#         color: #777777;
+#         text-decoration: underline;
+#     }
+#     .contact-info {
+#         margin: 8px 0;
+#         line-height: 1.4;
+#     }
+#     .address {
+#         font-style: normal;
+#         margin: 5px 0;
+#     }
+# </style>
+# """
+
 STYLE = """
 <style>
     body {
-        font-family: Arial, sans-serif;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         margin: 0;
         padding: 0;
+        background-color: #f4f7f6;
         color: #333333;
-        line-height: 1.5;
+        line-height: 1.6;
+        -webkit-text-size-adjust: 100%;
+        -ms-text-size-adjust: 100%;
     }
     .email-container {
         max-width: 600px;
-        margin: 0 auto;
+        margin: 20px auto;
         background: #ffffff;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.10);
     }
     .email-header {
-        background-color: #4f46e5;
-        padding: 20px;
+        background-color: #343a40;
+        padding: 18px 24px;
         text-align: center;
+        color: #ffffff;
+        border-top-left-radius: 10px;
+        border-top-right-radius: 10px;
     }
     .header-title {
-        color: #ffffff;
-        font-size: 20px;
+        font-size: 24px;
+        font-weight: 700;
         margin: 0;
+        letter-spacing: 0.5px;
     }
     .email-body {
-        padding: 30px 20px;
+        padding: 32px 24px;
+        font-size: 16px;
     }
     .footer {
-        padding: 15px;
+        padding: 12px 18px;
         text-align: center;
         font-size: 12px;
-        color: #777777;
-        border-top: 1px solid #eeeeee;
+        color: #aaaaaa;
+        border-top: 1px solid #e8e8e8;
+        background-color: #f8f8f8;
+        border-bottom-left-radius: 10px;
+        border-bottom-right-radius: 10px;
     }
     .footer-link {
         color: #4f46e5;
         text-decoration: none;
+        font-weight: 500;
+    }
+    .footer-link:hover {
+        text-decoration: underline;
+        color: #343a40;
     }
     .unsubscribe {
-        color: #777777;
+        color: #888888;
         text-decoration: underline;
+        font-weight: 500;
+    }
+    .unsubscribe:hover {
+        color: #4f46e5;
     }
     .contact-info {
         margin: 8px 0;
@@ -76,13 +153,38 @@ STYLE = """
     }
     .address {
         font-style: normal;
-        margin: 5px 0;
+        margin: 4px 0;
+        line-height: 1.2;
+    }
+    @media only screen and (max-width: 620px) {
+        .email-container {
+            margin: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+        .email-header, .footer {
+            border-radius: 0 !important;
+        }
+        .email-body {
+            padding: 18px !important;
+            font-size: 15px !important;
+        }
+        .header-title {
+            font-size: 20px !important;
+        }
+        .footer {
+            padding: 8px 10px !important;
+            font-size: 10px !important;
+        }
     }
 </style>
 """
 
-def wrap_with_template(html_content: str) -> str:
-        return f"""<html lang="en">
+def wrap_with_template(html_content: str, tracking_pixel: str, unsubscribe_link: str) -> str:
+    # Use .replace() to insert the dynamic URLs into the footer
+    footer_with_links = FOOTER.replace('{{tracking_pixel}}', tracking_pixel).replace('{{unsubscribe_link}}', unsubscribe_link)
+    
+    return f"""<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -95,7 +197,7 @@ def wrap_with_template(html_content: str) -> str:
         <div class="email-body">
             {html_content}
         </div>
-        {FOOTER}
+        {footer_with_links}
     </div>
 </body>
 </html>

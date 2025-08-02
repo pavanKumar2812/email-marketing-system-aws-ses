@@ -264,53 +264,61 @@ def send_bulk_email(sender: str, template_name: str, recipients: list, campaign_
     Send bulk emails with optional PDF attachment.
     If attachment is provided, individual emails are sent instead of bulk templated emails.
     """
+    from services.header_footer import wrap_with_template
+    def replace_placeholders(text, recipient, campaign_id):
+        # Replace {{name}}, {{email}}, {{campaign_id}} and other placeholders
+        name = recipient.get('name', 'Subscriber')
+        email = recipient.get('email', '')
+        replaced = text.replace('{{name}}', name)
+        replaced = replaced.replace('{{email}}', email)
+        replaced = replaced.replace('{{campaign_id}}', str(campaign_id))
+        replaced = replaced.replace('{{subject}}', subject)
+        replaced = replaced.replace('{{content}}', content)
+        # Tracking pixel and unsubscribe links
+        tracking_pixel = f'<img src="https://marketing-python-app-d83476355f55.herokuapp.com/api/track/open/{campaign_id}/{email}" width="1" height="1" alt="" style="display:none;" />'
+        replaced = replaced.replace('{{tracking_pixel}}', tracking_pixel)
+        unsubscribe_link = f'https://marketing-python-app-d83476355f55.herokuapp.com/api/track/click/{campaign_id}/{email}?redirect=https://frenchwithkunal.ca/unsubscribe.html'
+        replaced = replaced.replace('{{unsubscribe_link}}', unsubscribe_link)
+        return replaced
+
+    sent_count = 0
+    failed_count = 0
+    errors = []
+
     if attachment:
-        # Send individual emails with attachment
         return send_individual_emails_with_attachment(sender, recipients, campaign_id, content, subject, attachment)
     else:
-        # Use bulk templated email (no attachments)
-        destinations = []
-        for r in recipients:
-            template_data = {
-                "name": r.get("name", "Subscriber"),
-                "campaign_id": campaign_id,
-                "email": r['email'],
-                "redirect_url": encoded_redirect,
-                "subject": subject
-            }
-            destinations.append({
-                "Destination": {
-                    "ToAddresses": [r['email']]
-                },
-                "ReplacementTemplateData": json.dumps(template_data)
-            })
+        # Send bulk emails using local template for each recipient
+        for recipient in recipients:
+            try:
+                personalized_content = replace_placeholders(content, recipient, campaign_id)
 
-        response = ses_client.send_bulk_templated_email(
-            Source=sender,
-            Template=template_name,
-            DefaultTemplateData=json.dumps({
-                "content": content,
-                "redirect_url": encoded_redirect,
-                "subject": subject
-            }),
-            Destinations=destinations
-        )
+                # Generate dynamic tracking links
+                email = recipient.get('email', '')
+                tracking_pixel = f'<img src="https://marketing-python-app-d83476355f55.herokuapp.com/api/track/open/{campaign_id}/{email}" width="1" height="1" alt="" style="display:none;" />'
+                unsubscribe_link = f'https://frenchwithkunal.ca/unsubscribe.html'
 
-        # Summarize the SES response
-        sent_count = 0
-        failed_count = 0
-        errors = []
-        status_list = response.get("Status", [])
-        for status in status_list:
-            if status.get("Status") == "Success":
+                # Pass the dynamic links to the template wrapper
+                html_body = wrap_with_template(personalized_content, tracking_pixel, unsubscribe_link)
+                
+                msg = MIMEMultipart()
+                msg['From'] = sender
+                msg['To'] = recipient['email']
+                msg['Subject'] = subject
+                msg.attach(MIMEText(html_body, 'html'))
+                response = ses_client.send_raw_email(
+                    Source=sender,
+                    Destinations=[recipient['email']],
+                    RawMessage={'Data': msg.as_string()}
+                )
                 sent_count += 1
-            else:
+            except Exception as e:
                 failed_count += 1
-                errors.append(status)
+                errors.append(f"Failed to send to {recipient['email']}: {str(e)}")
         return {
-            "errors": errors,
-            "failed_count": failed_count,
-            "sent_count": sent_count
+            'sent_count': sent_count,
+            'failed_count': failed_count,
+            'errors': errors
         }
 
 def send_individual_emails_with_attachment(sender: str, recipients: list, campaign_id: str, content: str, subject: str, attachment: dict):
@@ -321,130 +329,57 @@ def send_individual_emails_with_attachment(sender: str, recipients: list, campai
     failed_count = 0
     errors = []
     
+    from services.header_footer import wrap_with_template
+    def replace_placeholders(text, recipient, campaign_id):
+        name = recipient.get('name', 'Subscriber')
+        email = recipient.get('email', '')
+        replaced = text.replace('{{name}}', name)
+        replaced = replaced.replace('{{email}}', email)
+        replaced = replaced.replace('{{campaign_id}}', str(campaign_id))
+        replaced = replaced.replace('{{subject}}', subject)
+        replaced = replaced.replace('{{content}}', content)
+        # tracking_pixel = f'<img src="https://marketing-python-app-d83476355f55.herokuapp.com/api/track/open/{{campaign_id}}/{{email}}" width="1" height="1" alt="" style="display:none;" />'
+        # replaced = replaced.replace('{{tracking_pixel}}', tracking_pixel)
+        # unsubscribe_link = f'https://marketing-python-app-d83476355f55.herokuapp.com/api/track/click/{{campaign_id}}/{{email}}?redirect=https://frenchwithkunal.ca/unsubscribe.html'
+        unsubscribe_link = f'https://frenchwithkunal.ca/unsubscribe.html'
+        replaced = replaced.replace('{{unsubscribe_link}}', unsubscribe_link)
+        return replaced
+
+    # This is the corrected for loop
     for recipient in recipients:
         try:
-            # Create the email message
+            personalized_content = replace_placeholders(content, recipient, campaign_id)
+            
+            # Generate dynamic tracking links
+            email = recipient.get('email', '')
+            tracking_pixel = f'<img src="https://marketing-python-app-d83476355f55.herokuapp.com/api/track/open/{campaign_id}/{email}" width="1" height="1" alt="" style="display:none;" />'
+            unsubscribe_link = f'https://marketing-python-app-d83476355f55.herokuapp.com/api/track/click/{campaign_id}/{email}?redirect=https://frenchwithkunal.ca/unsubscribe.html'
+
+            # Assuming `wrap_with_template` accepts these arguments now
+            html_body = wrap_with_template(personalized_content, tracking_pixel, unsubscribe_link)
+            
             msg = MIMEMultipart()
             msg['From'] = sender
             msg['To'] = recipient['email']
             msg['Subject'] = subject
-            
-            # Create HTML body with template styling
-            html_body = f"""
-            <!DOCTYPE html>
-            <html lang="en">
-            <head>
-                <meta charset="UTF-8">
-                <title>Email</title>
-                <style>
-                    body {{
-                        font-family: Arial, sans-serif;
-                        margin: 0;
-                        padding: 0;
-                        color: #333333;
-                        line-height: 1.5;
-                    }}
-                    .email-container {{
-                        max-width: 600px;
-                        margin: 0 auto;
-                        background: #ffffff;
-                    }}
-                    .email-header {{
-                        background-color: #4f46e5;
-                        padding: 20px;
-                        text-align: center;
-                    }}
-                    .header-title {{
-                        color: #ffffff;
-                        font-size: 20px;
-                        margin: 0;
-                    }}
-                    .email-body {{
-                        padding: 30px 20px;
-                    }}
-                    .footer {{
-                        padding: 15px;
-                        text-align: center;
-                        font-size: 12px;
-                        color: #777777;
-                        border-top: 1px solid #eeeeee;
-                    }}
-                    .footer-link {{
-                        color: #4f46e5;
-                        text-decoration: none;
-                    }}
-                    .unsubscribe {{
-                        color: #777777;
-                        text-decoration: underline;
-                    }}
-                    .contact-info {{
-                        margin: 8px 0;
-                        line-height: 1.4;
-                    }}
-                    .address {{
-                        font-style: normal;
-                        margin: 5px 0;
-                    }}
-                </style>
-            </head>
-            <body>
-                <div class="email-container">
-                    <div class="email-header">
-                        <h1 class="header-title">French with Kunal</h1>
-                    </div>
-                    <div class="email-body">
-                        {content}
-                    </div>
-                    <div class="footer">
-                        <p>© 2025 French with Kunal. All rights reserved.</p>
-                        <div class="address">
-                            <strong>Mississauga Branch:</strong><br>
-                            4740 Colombo Cres, Mississauga, ON L5M 7R4
-                        </div>
-                        <div class="address">
-                            <strong>Pincourt Branch:</strong><br>
-                            63 5e Avenue, Pincourt, QC J7W 5K8
-                        </div>
-                        <div class="contact-info">
-                            <strong>Phone:</strong> <a href="tel:+15813989477" class="footer-link">+1 (581) 398-9477</a><br>
-                            <strong>Email:</strong> <a href="mailto:info@frenchwithkunal.ca" class="footer-link">info@frenchwithkunal.ca</a>
-                        </div>
-                        <p>
-                            <img src="https://marketing-python-app-d83476355f55.herokuapp.com/api/track/open/{campaign_id}/{recipient['email']}" width="1" height="1" alt="" style="display:none;" />
-                            <a href="https://frenchwithkunal.ca/" class="footer-link">Website</a> | 
-                            <a href="https://marketing-python-app-d83476355f55.herokuapp.com/api/track/click/{campaign_id}/{recipient['email']}?redirect={encoded_redirect}" class="unsubscribe">Unsubscribe</a>
-                        </p>
-                    </div>
-                </div>
-            </body>
-            </html>
-            """
-            
-            # Attach HTML body
             msg.attach(MIMEText(html_body, 'html'))
-            
-            # Attach PDF if provided
             if attachment and attachment.get('content'):
                 pdf_data = base64.b64decode(attachment['content'])
                 pdf_attachment = MIMEApplication(pdf_data, _subtype='pdf')
                 pdf_attachment.add_header('Content-Disposition', 'attachment', filename=attachment['filename'])
                 msg.attach(pdf_attachment)
-            
-            # Send the email
+                
             response = ses_client.send_raw_email(
                 Source=sender,
                 Destinations=[recipient['email']],
                 RawMessage={'Data': msg.as_string()}
             )
             sent_count += 1
-            
         except Exception as e:
             failed_count += 1
             errors.append(f"Failed to send to {recipient['email']}: {str(e)}")
-    
     return {
         'sent_count': sent_count,
         'failed_count': failed_count,
         'errors': errors
     }
-
