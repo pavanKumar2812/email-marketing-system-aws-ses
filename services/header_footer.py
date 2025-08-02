@@ -23,7 +23,7 @@ FOOTER = """
     </div>
     <p>
         {{tracking_pixel}}
-        <a href="https://frenchwithkunal.ca/" class="footer-link">Website</a> |  
+        <a href="{{website_link}}" class="footer-link">Website</a> |  
         <a href="{{unsubscribe_link}}" class="unsubscribe">Unsubscribe</a>
     </p>
 </div>
@@ -180,9 +180,22 @@ STYLE = """
 </style>
 """
 
-def wrap_with_template(html_content: str, tracking_pixel: str, unsubscribe_link: str) -> str:
-    # Use .replace() to insert the dynamic URLs into the footer
-    footer_with_links = FOOTER.replace('{{tracking_pixel}}', tracking_pixel).replace('{{unsubscribe_link}}', unsubscribe_link)
+def wrap_with_template(html_content: str, campaign_id: str = None, recipient_email: str = None) -> str:
+    # Generate tracking links
+    if campaign_id and recipient_email:
+        import urllib.parse
+        email_encoded = urllib.parse.quote(recipient_email, safe='')
+        website_link = f'https://marketing-python-app-d83476355f55.herokuapp.com/api/track/click/{{campaign_id}}/{{email_encoded}}?redirect=https://frenchwithkunal.ca/'
+        unsubscribe_link = f'https://marketing-python-app-d83476355f55.herokuapp.com/api/track/click/{{campaign_id}}/{{email_encoded}}?redirect=https://frenchwithkunal.ca/unsubscribe.html'
+        tracking_pixel = f'<img src="https://marketing-python-app-d83476355f55.herokuapp.com/api/track/open/{{campaign_id}}/{{email_encoded}}" width="1" height="1" alt="" style="display:none;" />'
+    else:
+        # Fallback to direct links if tracking info not provided
+        website_link = 'https://frenchwithkunal.ca/'
+        unsubscribe_link = 'https://frenchwithkunal.ca/unsubscribe.html'
+        tracking_pixel = ''
+    
+    # Replace placeholders in footer
+    footer_with_links = FOOTER.replace('{{website_link}}', website_link).replace('{{unsubscribe_link}}', unsubscribe_link).replace('{{tracking_pixel}}', tracking_pixel)
     
     return f"""<html lang="en">
 <head>

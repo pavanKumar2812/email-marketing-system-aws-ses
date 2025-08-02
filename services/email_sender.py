@@ -274,10 +274,12 @@ def send_bulk_email(sender: str, template_name: str, recipients: list, campaign_
         replaced = replaced.replace('{{campaign_id}}', str(campaign_id))
         replaced = replaced.replace('{{subject}}', subject)
         replaced = replaced.replace('{{content}}', content)
-        # Tracking pixel and unsubscribe links
-        tracking_pixel = f'<img src="https://marketing-python-app-d83476355f55.herokuapp.com/api/track/open/{campaign_id}/{email}" width="1" height="1" alt="" style="display:none;" />'
+        
+        # Handle tracking pixel and unsubscribe links in content
+        email_encoded = urllib.parse.quote(email, safe='')
+        tracking_pixel = f'<img src="https://marketing-python-app-d83476355f55.herokuapp.com/api/track/open/{{campaign_id}}/{{email_encoded}}" width="1" height="1" alt="" style="display:none;" />'
+        unsubscribe_link = f'https://marketing-python-app-d83476355f55.herokuapp.com/api/track/click/{{campaign_id}}/{{email_encoded}}?redirect=https://frenchwithkunal.ca/unsubscribe.html'
         replaced = replaced.replace('{{tracking_pixel}}', tracking_pixel)
-        unsubscribe_link = f'https://marketing-python-app-d83476355f55.herokuapp.com/api/track/click/{campaign_id}/{email}?redirect=https://frenchwithkunal.ca/unsubscribe.html'
         replaced = replaced.replace('{{unsubscribe_link}}', unsubscribe_link)
         return replaced
 
@@ -295,11 +297,11 @@ def send_bulk_email(sender: str, template_name: str, recipients: list, campaign_
 
                 # Generate dynamic tracking links
                 email = recipient.get('email', '')
-                tracking_pixel = f'<img src="https://marketing-python-app-d83476355f55.herokuapp.com/api/track/open/{campaign_id}/{email}" width="1" height="1" alt="" style="display:none;" />'
-                unsubscribe_link = f'https://frenchwithkunal.ca/unsubscribe.html'
+                # tracking_pixel = f'<img src="https://marketing-python-app-d83476355f55.herokuapp.com/api/track/open/{campaign_id}/{email}" width="1" height="1" alt="" style="display:none;" />'
+                # unsubscribe_link = f'https://frenchwithkunal.ca/unsubscribe.html'
 
                 # Pass the dynamic links to the template wrapper
-                html_body = wrap_with_template(personalized_content, tracking_pixel, unsubscribe_link)
+                html_body = wrap_with_template(personalized_content, campaign_id, email)
                 
                 msg = MIMEMultipart()
                 msg['From'] = sender
@@ -338,10 +340,12 @@ def send_individual_emails_with_attachment(sender: str, recipients: list, campai
         replaced = replaced.replace('{{campaign_id}}', str(campaign_id))
         replaced = replaced.replace('{{subject}}', subject)
         replaced = replaced.replace('{{content}}', content)
-        # tracking_pixel = f'<img src="https://marketing-python-app-d83476355f55.herokuapp.com/api/track/open/{{campaign_id}}/{{email}}" width="1" height="1" alt="" style="display:none;" />'
-        # replaced = replaced.replace('{{tracking_pixel}}', tracking_pixel)
-        # unsubscribe_link = f'https://marketing-python-app-d83476355f55.herokuapp.com/api/track/click/{{campaign_id}}/{{email}}?redirect=https://frenchwithkunal.ca/unsubscribe.html'
-        unsubscribe_link = f'https://frenchwithkunal.ca/unsubscribe.html'
+        
+        # Handle tracking pixel and unsubscribe links in content
+        email_encoded = urllib.parse.quote(email, safe='')
+        tracking_pixel = f'<img src="https://marketing-python-app-d83476355f55.herokuapp.com/api/track/open/{{campaign_id}}/{{email_encoded}}" width="1" height="1" alt="" style="display:none;" />'
+        unsubscribe_link = f'https://marketing-python-app-d83476355f55.herokuapp.com/api/track/click/{{campaign_id}}/{{email_encoded}}?redirect=https://frenchwithkunal.ca/unsubscribe.html'
+        replaced = replaced.replace('{{tracking_pixel}}', tracking_pixel)
         replaced = replaced.replace('{{unsubscribe_link}}', unsubscribe_link)
         return replaced
 
@@ -352,11 +356,11 @@ def send_individual_emails_with_attachment(sender: str, recipients: list, campai
             
             # Generate dynamic tracking links
             email = recipient.get('email', '')
-            tracking_pixel = f'<img src="https://marketing-python-app-d83476355f55.herokuapp.com/api/track/open/{campaign_id}/{email}" width="1" height="1" alt="" style="display:none;" />'
-            unsubscribe_link = f'https://marketing-python-app-d83476355f55.herokuapp.com/api/track/click/{campaign_id}/{email}?redirect=https://frenchwithkunal.ca/unsubscribe.html'
+            tracking_pixel = f'<img src="https://marketing-python-app-d83476355f55.herokuapp.com/api/track/open/{{campaign_id}}/{{email}}" width="1" height="1" alt="" style="display:none;" />'
+            unsubscribe_link = f'https://marketing-python-app-d83476355f55.herokuapp.com/api/track/click/{{campaign_id}}/{{email}}?redirect=https://frenchwithkunal.ca/unsubscribe.html'
 
-            # Assuming `wrap_with_template` accepts these arguments now
-            html_body = wrap_with_template(personalized_content, tracking_pixel, unsubscribe_link)
+            # Use the updated wrap_with_template function
+            html_body = wrap_with_template(personalized_content, campaign_id, email)
             
             msg = MIMEMultipart()
             msg['From'] = sender
